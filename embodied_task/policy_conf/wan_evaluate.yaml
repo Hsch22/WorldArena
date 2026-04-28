@@ -2,14 +2,14 @@ defaults:
   - /callbacks/rollout/tasks@tasks: new_playtable_tasks
   - annotations: new_playtable_validation
   - datamodule: calvin
-output_path: ./evaluate/wan_adjust
+output_path: /share/project/husicheng/WorldArena/embodied_task/evaluate/wan_adjust
 
 model:
   _target_: policy_models.VPP_policy.VPP_Policy
 
   video_model: 'vpp_vidar'
-  base_model_folder: ./models/Wan2.2-TI2V-5B 
-  custom_dit_path: ./models/wan_video/wan_video.pt 
+  base_model_folder: /share/project/husicheng/WorldArena/embodied_task/models/Wan2.2-TI2V-5B
+  custom_dit_path: /share/project/husicheng/WorldArena/embodied_task/models/wan_video/wan_video.pt
 
 
   tile_size_height: 34
@@ -40,8 +40,8 @@ model:
   Former_dim_head: 64
   Former_num_time_embeds: 12
   num_latents: 228
-  text_encoder_path: /cephfs/shared/llm/clip-vit-base-patch32
-  pretrained_model_path: /home/disk2/gyj/hyc_ckpt/svd_2camera/checkpoint-100000
+  text_encoder_path: /share/project/husicheng/WorldArena/embodied_task/models/clip-vit-base-patch32
+  pretrained_model_path: /share/project/husicheng/WorldArena/embodied_task/models/Wan2.2-TI2V-5B
   use_Former: 3d
   timestep: 20
   use_all_layer: True
@@ -69,7 +69,7 @@ eval_cfg_overwrite:
       lang_dataset:
         lang_folder: lang_annotations
   overwrite_module_cfg:
-    voltron_cache: /home/disk2/gyj/code/mdt_policy/pretrained_model_weights
+    voltron_cache: /share/project/husicheng/WorldArena/embodied_task/models/voltron_cache
 
 ep_len: 360 
 num_sequences: 2000
@@ -80,8 +80,8 @@ log_wandb: True
 wandb:
   entity: omeryagmurlu
 debug: False
-dataset_path: /home/disk2/gyj/task_ABC_D
-train_folder: /home/disk2/gyj/hyccode/Video-Prediction-Policy/checkpoint/alllayer1
+dataset_path: /share/project/husicheng/WorldArena/embodied_task/data/calvin/task_ABC_D
+train_folder: /share/project/husicheng/WorldArena/embodied_task/checkpoints/alllayer1
 model_name: mdt_test
 device: 0
 sampler_type: ddim
@@ -98,7 +98,7 @@ act_seq_len: 45
 obs_seq_len: 1
 future_range: 29
 
-log_dir: ./logs
+log_dir: /share/project/husicheng/WorldArena/embodied_task/logs
 slurm: false
 min_window_size: 21 # 21
 max_window_size: 50
@@ -113,6 +113,5 @@ window_sampling_strategy: 'geometric'
 num_workers: 12
 img_gen_frame_diff: 3
 benchmark_name: calvin_abcd # calvin_abcd
-root_data_dir: /cephfs/shared/hyc/data/calvin/task_ABC_D
-ckpt_path: ./models/wan2.2/ckpts_add_prompt/epoch.pt
-
+root_data_dir: /share/project/husicheng/WorldArena/embodied_task/data/calvin/task_ABC_D
+ckpt_path: /share/project/husicheng/WorldArena/embodied_task/models/wan_video/wan_video.pt

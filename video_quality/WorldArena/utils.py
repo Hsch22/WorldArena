@@ -23,6 +23,11 @@ except ImportError:
     BILINEAR = Image.BILINEAR
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = Path(PROJECT_ROOT).parents[1]
+CACHE_DIR = os.environ.get(
+    "WORLDARENA_CACHE_DIR",
+    os.environ.get("CACHE_DIR", str(REPO_ROOT / "models")),
+)
 
 
 from .distributed import (

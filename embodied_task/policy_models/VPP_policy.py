@@ -64,8 +64,8 @@ class VPP_Policy(pl.LightningModule):
         act_window_size: int = 10,
         use_text_not_embedding: bool = False,
         seed: int = 42,
-        pretrained_model_path: str = "/cephfs/shared/gyj/ckpt/svd_pre/checkpoint-100000",
-        text_encoder_path: str = "/home/disk2/gyj/hyc_ckpt/llm/clip-vit-base-patch32",  #
+        pretrained_model_path: str = "/share/project/husicheng/WorldArena/embodied_task/models/Wan2.2-TI2V-5B",
+        text_encoder_path: str = "/share/project/husicheng/WorldArena/embodied_task/models/clip-vit-base-patch32",  #
         use_position_encoding: bool = True,
         Former_depth: int = 3,
         Former_heads: int = 8,
@@ -82,8 +82,8 @@ class VPP_Policy(pl.LightningModule):
         action_seq_len: int = 10,
         # new
         video_model: str = "vpp_vidar",
-        base_model_folder: str = "./models/Wan2.2-TI2V-5B",
-        custom_dit_path: Optional[str] = "./models/wan_video/wan_video.pt",
+        base_model_folder: str = "/share/project/husicheng/WorldArena/embodied_task/models/Wan2.2-TI2V-5B",
+        custom_dit_path: Optional[str] = "/share/project/husicheng/WorldArena/embodied_task/models/wan_video/wan_video.pt",
         has_image_input: bool = True,
         vae_path: str = None,
         image_encoder_path: str = None,
@@ -204,8 +204,8 @@ class VPP_Policy(pl.LightningModule):
                 unet,
             ) = load_primary_models(pretrained_model_path, eval=True)
 
-            # text_encoder = CLIPTextModelWithProjection.from_pretrained("/cephfs/shared/llm/clip-vit-base-patch32")
-            # tokenizer = AutoTokenizer.from_pretrained("/cephfs/shared/llm/clip-vit-base-patch32", use_fast=False)
+            # text_encoder = CLIPTextModelWithProjection.from_pretrained(text_encoder_path)
+            # tokenizer = AutoTokenizer.from_pretrained(text_encoder_path, use_fast=False)
             text_encoder = CLIPTextModelWithProjection.from_pretrained(
                 text_encoder_path
             )

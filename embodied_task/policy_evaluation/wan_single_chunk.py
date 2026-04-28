@@ -23,7 +23,15 @@ import torch
 import torch.distributed as dist
 import torchvision
 import wandb
-from diffsynth import ModelManager, WanVideoPipeline, load_state_dict
+try:
+    from diffsynth import ModelManager, WanVideoPipeline, load_state_dict
+except ImportError as exc:
+    if "cannot import name" not in str(exc) or "from 'diffsynth'" not in str(exc):
+        raise
+    from diffsynth.core.loader.file import load_state_dict
+    from diffsynth.pipelines.wan_video import WanVideoPipeline
+
+    ModelManager = None
 from einops import rearrange
 from peft import LoraConfig, inject_adapter_in_model
 from PIL import Image
@@ -36,7 +44,7 @@ from tqdm.auto import tqdm
 
 logger = logging.getLogger(__name__)
 
-ROOT = "your dataset path absolute path "  # like /robotwin2.0_clean50_firstinstr_40
+ROOT = "/share/project/husicheng/WorldArena/embodied_task/data/robotwin2.0_clean50_firstinstr_40"
 
 
 class TextVideoDataset(torch.utils.data.Dataset):

@@ -8,13 +8,27 @@ import cv2
 import hydra
 import numpy as np
 from omegaconf import OmegaConf
-import pyhash
 import torch
 from hydra.core.global_hydra import GlobalHydra
 
 from policy_models.utils.utils import add_text, format_sftp_path
 
-hasher = pyhash.fnv1_32()
+try:
+    import pyhash
+
+    hasher = pyhash.fnv1_32()
+except ImportError:
+    def hasher(value):
+        if isinstance(value, str):
+            data = value.encode("utf-16")[2:]
+        else:
+            data = bytes(value)
+        hash_value = 0
+        for byte in data:
+            hash_value = (hash_value * 0x01000193) & 0xFFFFFFFF
+            hash_value ^= byte
+        return hash_value
+
 logger = logging.getLogger(__name__)
 
 

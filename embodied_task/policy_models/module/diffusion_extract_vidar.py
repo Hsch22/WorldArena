@@ -4,7 +4,15 @@ from typing import Optional, Union
 import torch
 import torch.nn as nn
 import wan
-from diffsynth import ModelManager, WanVideoPipeline, load_state_dict
+try:
+    from diffsynth import ModelManager, WanVideoPipeline, load_state_dict
+except ImportError as exc:
+    if "cannot import name" not in str(exc) or "from 'diffsynth'" not in str(exc):
+        raise
+    from diffsynth.core.loader.file import load_state_dict
+    from diffsynth.pipelines.wan_video import WanVideoPipeline
+
+    ModelManager = None
 from transformers import T5EncoderModel
 from wan.configs import MAX_AREA_CONFIGS, SIZE_CONFIGS, SUPPORTED_SIZES, WAN_CONFIGS
 from wan.utils.fm_solvers_unipc import FlowUniPCMultistepScheduler

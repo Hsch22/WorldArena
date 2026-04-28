@@ -3,7 +3,15 @@ from torchvision.transforms import v2
 from einops import rearrange
 import lightning as pl
 import pandas as pd
-from diffsynth import WanVideoPipeline, ModelManager, load_state_dict
+try:
+    from diffsynth import ModelManager, WanVideoPipeline, load_state_dict
+except ImportError as exc:
+    if "cannot import name" not in str(exc) or "from 'diffsynth'" not in str(exc):
+        raise
+    from diffsynth.core.loader.file import load_state_dict
+    from diffsynth.pipelines.wan_video import WanVideoPipeline
+
+    ModelManager = None
 from peft import LoraConfig, inject_adapter_in_model
 import torchvision
 from PIL import Image
@@ -13,7 +21,7 @@ import json
 from pathlib import Path
 from wan.configs import MAX_AREA_CONFIGS
 
-ROOT = "The absolute path to your dataset."
+ROOT = "/share/project/husicheng/WorldArena/embodied_task/data/robotwin2.0_clean50_firstinstr_40"
 class TextVideoDataset(torch.utils.data.Dataset):
     def __init__(
         self,
@@ -233,7 +241,7 @@ class TensorDataset(torch.utils.data.Dataset):
                 continue
             # 构造 demo 路径（嵌套两层同名）
             demo_dir = task_dir / "aloha-agilex_clean_50" / "aloha-agilex_clean_50"
-            predata_dir = demo_dir / "predata_vidar" 找
+            predata_dir = demo_dir / "predata_vidar"
 
             if not predata_dir.exists():
                 continue
@@ -537,4 +545,3 @@ if __name__ == '__main__':
         )
         trainer.test(model, dataloader)
         
-    
