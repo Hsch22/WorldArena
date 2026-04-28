@@ -9,7 +9,9 @@ METRICS=${4:-all}
 CONFIG_PATH=${5:-}
 
 ROOT_DIR=$(cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+source "$ROOT_DIR/../worldarena_runtime_env.sh"
 PY="$ROOT_DIR/VLM_judge.py"
+PYTHON_BIN="${WORLDARENA_VLM_PY:?WORLDARENA_VLM_PY is not set}"
 OUTPUT_ROOT="$ROOT_DIR/output_VLM"
 TMP_ROOT="$ROOT_DIR/tmp_VLM"
 DEFAULT_CONFIG="$ROOT_DIR/config/config.yaml"
@@ -18,12 +20,9 @@ DEFAULT_CONFIG="$ROOT_DIR/config/config.yaml"
 CONFIG_ARG=${CONFIG_PATH:-$DEFAULT_CONFIG}
 
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export PATH="$ROOT_DIR/../.venv_worldarena_vlm/bin:$PATH"
 
-source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate WorldArena_VLM
-export PATH="your absolute path:$PATH"
-
-python3 "$PY" \
+"$PYTHON_BIN" "$PY" \
   --model_name "$MODEL_NAME" \
   --video_dir "$VIDEO_DIR" \
   --summary_json "$SUMMARY_JSON" \

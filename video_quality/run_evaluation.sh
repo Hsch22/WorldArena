@@ -14,10 +14,10 @@ if [ -z "$MODEL_NAME" ] || [ -z "$GEN_VIDEO_DIR" ] || [ -z "$SUMMARY_JSON" ] || 
     exit 1
 fi
 
-# Activate environment
-source $(conda info --base)/etc/profile.d/conda.sh
-conda activate WorldArena
-export PATH="your absolute path:$PATH"
+ROOT_DIR=$(cd -- "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+source "$ROOT_DIR/worldarena_runtime_env.sh"
+PYTHON_BIN="${WORLDARENA_BASE_PY:?WORLDARENA_BASE_PY is not set}"
+export PATH="$ROOT_DIR/.venv_worldarena/bin:$PATH"
 
 # Parse metrics
 CLEAN_METRICS=$(echo "$RAW_METRICS" | tr ',' ' ' | tr '"' ' ')
@@ -46,17 +46,16 @@ done
 # Standard metrics
 if [ ${#EVAL_METRICS[@]} -gt 0 ]; then
     echo ">>> Running Preprocessing for standard metrics..."
-    python preprocess_datasets.py --summary_json "$SUMMARY_JSON" --gen_video_dir "$GEN_VIDEO_DIR" --output_base "$DATA_DIR"
+    "$PYTHON_BIN" preprocess_datasets.py --summary_json "$SUMMARY_JSON" --gen_video_dir "$GEN_VIDEO_DIR" --output_base "$DATA_DIR"
     echo ">>> Running processing (Resize & Detection)..."
-    python ./processing/video_resize.py --config_path "$CONFIG_PATH"
+    "$PYTHON_BIN" ./processing/video_resize.py --config_path "$CONFIG_PATH"
     # python ./processing/detection_tracking.py --config_path "$CONFIG_PATH" # first used for detection
-    python ./processing/detection_tracking.py --config_path "$CONFIG_PATH" --detect_gt
+    "$PYTHON_BIN" ./processing/detection_tracking.py --config_path "$CONFIG_PATH" --detect_gt
 
     echo ">>> Starting Standard Evaluation: ${EVAL_METRICS[*]}"
-    python evaluate.py --dimension ${EVAL_METRICS[@]} --config "$CONFIG_PATH" --overwrite
+    "$PYTHON_BIN" evaluate.py --dimension ${EVAL_METRICS[@]} --config "$CONFIG_PATH" --overwrite
 fi
 
 
 echo ">>> ✅ All evaluations finished"
-
 
