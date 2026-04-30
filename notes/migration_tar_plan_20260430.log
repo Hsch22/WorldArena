@@ -1,0 +1,132 @@
+# WorldArena migration tar plan
+
+Generated: 2026-04-30 UTC
+Workspace: /share/project/husicheng/WorldArena
+Archive proposed: worldarena_migration_core_20260430.tar
+Path list: notes/migration_tar_include_paths_20260430.txt
+Estimated uncompressed archive payload: about 24G
+
+Decision rule used:
+1. Keep original/source data, support data for important existing experiment results, and local trained/fine-tuned models.
+2. Keep data that is awkward to download or expensive to reproduce, if it supports the current demo/results.
+3. Do not keep very large non-original datasets, ModelScope/domestic-downloadable base assets, or old/reproducible pipeline data not used by the current demo.
+
+Default tar contents:
+- Core repo files:
+  - README.md
+  - .gitignore
+  - worldarena_runtime_env.sh
+  - assets/
+  - notes/
+
+- Embodied source code and configs:
+  - embodied_task/LICENSE
+  - embodied_task/Readme.md
+  - embodied_task/requirements.txt
+  - embodied_task/step1_prepare_latent_vidar.py
+  - embodied_task/step1_prepare_latent_wan.py
+  - embodied_task/step2_train_action_robotwin_wan.py
+  - embodied_task/use_watch.py
+  - embodied_task/visualize_actions.py
+  - embodied_task/policy_conf/
+  - embodied_task/policy_evaluation/
+  - embodied_task/policy_models/
+  - embodied_task/policy_training/
+  - embodied_task/scripts/
+  - embodied_task/third_party/
+  - embodied_task/video_conf/
+  - embodied_task/video_dataset/
+  - embodied_task/video_models/
+  - embodied_task/wan/
+
+- Embodied support data:
+  - embodied_task/data/robotwin2_lerobot_worldarena/        about 22G
+    Reason: converted RobotWin data plus predata_vidar .pth latent/support files; reproducible but expensive and used by the current action training/evaluation chain.
+
+- Removed from default tar after review:
+  - embodied_task/models/wan_video/                         about 9.4G
+  - embodied_task/models/wan_adjust_bottle/                 about 186M
+  - embodied_task/models/wan_click_bell/                    about 186M
+  - embodied_task/models/Wan2.2-TI2V-5B/                    about 32G
+    Reason: local Wan models were removed from the workspace per migration cleanup request.
+
+- Video quality source code, configs, and metric implementation:
+  - video_quality top-level source/config/requirements/run scripts
+  - video_quality/config/
+  - video_quality/csv_results/
+  - video_quality/WorldArena/                               about 405M, includes metric third_party/checkpoints
+  - video_quality/processing/
+  - video_quality/submodel/
+  - video_quality/JEDi code/config/dist, excluding pretrained_models/
+
+- Removed from default tar after review:
+  - video_quality/memworld_step3000*/
+  - video_quality/memworld_worldarena_eval_step3000_test/
+  - video_quality/memworld_step3000_track1_*.json
+  - video_quality/data/
+  - video_quality/data_action_following_partial20/
+  - video_quality/output/
+  - video_quality/output_VLM/
+  - video_quality/output_action_following_partial20/
+  - video_quality/config/config_action_partial20.yaml
+  - video_quality/csv_results/aggregated_results_partial12.csv
+    Reason: step3k/step3000 result was marked as not meaningful and was deleted from the workspace.
+
+- Selected non-domestic/small-to-medium evaluation support models:
+  - models/aesthetic_model/                                 about 16K
+  - models/clip_model/                                      about 1.2G
+  - models/dino_model/                                      about 377M
+  - models/pyiqa_model/                                     about 104M
+  - models/raft_model/                                      about 21M
+  - models/ViT-B-32.pt                                      symlink to clip_model/ViT-B-32.pt
+    Reason: scattered evaluation weights used by config.yaml, moderate total size, more annoying to reconstruct than keeping them.
+
+Explicitly excluded from default tar:
+- .git/
+  Reason: migration tar is for working files/data/models, not repository history.
+- .venv_worldarena*/
+  Reason: virtual environments are machine-specific and very large.
+- logs/, tmp/, __pycache__/, *.pyc, .cache/, .msc, .mv, ._____temp/
+  Reason: runtime/cache metadata.
+- embodied_task/data/WorldArena_WorldScore/                 about 291M
+  Reason: official non-original dataset downloaded from ModelScope; domestic-downloadable.
+- embodied_task/models/Wan2.2-TI2V-5B/
+  Reason: removed from workspace; base Wan model is ModelScope/domestic-downloadable and not original.
+- embodied_task/models/openai/                              about 1.2G
+  Reason: CLIP base model, ordinary external download.
+- models/Qwen2.5-VL-7B-Instruct/                            about 16G
+  Reason: Qwen base/VLM model, ModelScope/domestic-downloadable.
+- models/qwenvl3/                                           about 17G
+  Reason: Qwen VLM model, ModelScope/domestic-downloadable.
+- models/depth-anything/                                    about 95M
+  Reason: ModelScope-marked external base model; easy to restore.
+- video_quality/JEDi/pretrained_models/                     about 9.9G
+  Reason: external JEPA weights from public URLs; large and not original.
+- models/clip-vit-base-patch16/                             about 1.2G
+  Reason: ordinary HuggingFace CLIP model; low priority.
+- models/sam/                                               about 3.3G
+  Reason: ordinary HuggingFace SAM3 checkpoint; large, not original.
+- video_quality/data_action_following/, video_quality/output_action_following/, video_quality/tmp_VLM/
+  Reason: empty or old/default runtime paths, not current partial20 result support.
+
+Optional add-ons if full offline evaluation matters more than tar size:
+- models/clip-vit-base-patch16/                             +about 1.2G
+- models/depth-anything/                                    +about 95M
+- models/sam/                                               +about 3.3G
+- video_quality/JEDi/pretrained_models/                     +about 9.9G
+- embodied_task/models/openai/                              +about 1.2G
+
+Compression command to run only after approval:
+tar --exclude-vcs \
+    --exclude='*.pyc' \
+    --exclude='__pycache__' \
+    --exclude='.cache' \
+    --exclude='.msc' \
+    --exclude='.mv' \
+    --exclude='._____temp' \
+    -cf worldarena_migration_core_20260430.tar \
+    -T notes/migration_tar_include_paths_20260430.txt
+
+Notes:
+- Most payload is already compressed model/data formats, so plain .tar is recommended over .tar.gz to avoid spending lots of CPU for little size reduction.
+- If a compressed tarball is required, use zstd/pigz only after confirming availability and expected runtime.

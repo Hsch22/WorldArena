@@ -1,0 +1,50 @@
+# Python bytecode and test/tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Local Python environments
+.venv*/
+venv/
+
+# Runtime logs and temporary files
+logs/
+*.log
+tmp/
+*.tmp
+*.bak
+*.old
+*.pid
+*.out
+*.err
+nohup.out
+
+# ModelScope local cache metadata
+.msc
+.mv
+
+# Migration archives
+worldarena_migration_*.tar
+worldarena_migration_*.tar.*
+
+# Local datasets, models, and evaluation outputs
+models/
+embodied_task/data/
+embodied_task/models/
+video_quality/JEDi/pretrained_models/
+video_quality/WorldArena/third_party/checkpoints/
+video_quality/data/
+video_quality/data_action_following*/
+video_quality/memworld_step3000*/
+video_quality/memworld_worldarena_eval_step3000_test/
+video_quality/output*/
+video_quality/tmp_VLM/
+video_quality/*partial12*
+video_quality/*partial20*
+
+# OS metadata
+.DS_Store
