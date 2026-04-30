@@ -235,14 +235,19 @@ import torch.nn.functional as F
 
 
 class TensorDataset(torch.utils.data.Dataset):
-    def __init__(self, dataset_path, max_samples=None):
+    def __init__(self, dataset_path, max_samples=None, allow_task=None):
         """
         Args:
             dataset_path (str or Path):
         """
         self.dataset_path = Path(dataset_path)
         tensor_paths = []
-        self.allow_task = ["adjust_bottle"]  # ,"click_bell" "adjust_bottle" in step2 choose task
+        if allow_task is None:
+            self.allow_task = ["adjust_bottle"]  # default repo behavior
+        elif isinstance(allow_task, str):
+            self.allow_task = [allow_task]
+        else:
+            self.allow_task = list(allow_task)
         for task_dir in self.dataset_path.iterdir():
             if not task_dir.is_dir():
                 continue
@@ -484,6 +489,12 @@ def parse_args():
         help="Path to the metadata JSON file.",
     )
     parser.add_argument(
+        "--custom_dit_path",
+        type=str,
+        default=None,
+        help="Optional Wan/MemWorld DiT checkpoint path used by the VPP feature extractor.",
+    )
+    parser.add_argument(
         "--size",
         type=str,
         default="640*480",
@@ -521,8 +532,13 @@ if __name__ == "__main__":
     args = parse_args()
     from hydra import compose, initialize
 
-    with initialize(config_path="./policy_conf", job_name="VPP_vidar_train.yaml"):
-        cfg = compose(config_name="VPP_vidar_train.yaml")
+    with initialize(config_path="./policy_conf", job_name="VPP_wan_train"):
+        cfg = compose(config_name="VPP_wan_train")
+
+    if args.custom_dit_path:
+        cfg.model.custom_dit_path = args.custom_dit_path
+
+    ROOT = str(Path(args.dataset_path).resolve())
 
     if args.task == "data_process":
         dataset = TextVideoDataset(

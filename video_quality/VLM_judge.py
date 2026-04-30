@@ -33,7 +33,7 @@ def load_instruction_json(json_path):
 
         path_obj = Path(gt_path)
         if len(path_obj.parts) >= 5:
-            generated_filename = f"{path_obj.parts[-1].split('.')[0]}.mp4"
+            generated_filename = f"{path_obj.parts[-5]}_{path_obj.parts[-1].split('.')[0]}.mp4"
         else:
             base_name = os.path.basename(gt_path)
             generated_filename = f"unknown_{base_name}"

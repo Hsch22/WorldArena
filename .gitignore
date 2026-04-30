@@ -35,6 +35,7 @@ worldarena_migration_*.tar.*
 models/
 embodied_task/data/
 embodied_task/models/
+embodied_task/third_party/
 video_quality/JEDi/pretrained_models/
 video_quality/WorldArena/third_party/checkpoints/
 video_quality/data/

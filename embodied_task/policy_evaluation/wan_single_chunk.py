@@ -60,6 +60,7 @@ class TextVideoDataset(torch.utils.data.Dataset):
         obs_seq_len=1,
         act_seq_len=10,
         metadata_file=None,
+        allow_task=None,
     ):
         assert metadata_file is not None, "metadata_file must be provided"
 
@@ -78,7 +79,12 @@ class TextVideoDataset(torch.utils.data.Dataset):
                 v2.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5]),
             ]
         )
-        self.allow_task = ["adjust_bottle"]  # , click_bell
+        if allow_task is None:
+            self.allow_task = ["adjust_bottle"]  # default repo behavior
+        elif isinstance(allow_task, str):
+            self.allow_task = [allow_task]
+        else:
+            self.allow_task = list(allow_task)
         # === 1.  metadata  episodes ===
         print(f"Loading dataset from metadata: {metadata_file}")
         with open(metadata_file, "r") as f:
@@ -518,6 +524,7 @@ def parse_args():
     parser.add_argument("--is_i2v", type=bool, default=True)
     parser.add_argument("--start_index", type=int, default=True)
     parser.add_argument("--end_index", type=int, default=True)
+    parser.add_argument("--tasks", nargs="+", default=None)
     # parser.add_argument(
     #     "--checkpoint_every_n_steps",
     #     type=int,
@@ -546,6 +553,7 @@ def main(cfg, start_idx, end_idx):
         obs_seq_len=args.obs_seq_len,  # ←
         act_seq_len=args.act_seq_len,  # ←
         metadata_file=args.metadata_file,
+        allow_task=args.tasks,
     )
     # initialize LightningModelForDataProcess
 
@@ -623,4 +631,7 @@ if __name__ == "__main__":
     cfg.ckpt_path = args.action_model_path
     cfg.root_data_dir = args.dataset_path
     cfg.output_path = args.output_path
+    if args.custom_dit_path:
+        cfg.model.custom_dit_path = args.custom_dit_path
+    ROOT = str(Path(args.dataset_path).resolve())
     main(cfg, args.start_index, args.end_index)
