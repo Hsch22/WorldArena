@@ -16,7 +16,7 @@ fi
 ROOT_DIR=$(cd -- "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$ROOT_DIR/worldarena_runtime_env.sh"
 PYTHON_BIN="${WORLDARENA_BASE_PY:?WORLDARENA_BASE_PY is not set}"
-export PATH="$ROOT_DIR/.venv_worldarena/bin:$PATH"
+export PATH="$(dirname "$PYTHON_BIN"):$PATH"
 
 DATA_DIR="./data_action_following"
 CONFIG_DIR="./config"

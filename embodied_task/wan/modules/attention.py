@@ -21,6 +21,122 @@ __all__ = [
 ]
 
 
+def _sdpa_attention(
+    q,
+    k,
+    v,
+    q_lens=None,
+    k_lens=None,
+    dropout_p=0.,
+    softmax_scale=None,
+    q_scale=None,
+    causal=False,
+    window_size=(-1, -1),
+    dtype=torch.bfloat16,
+):
+    half_dtypes = (torch.float16, torch.bfloat16)
+    assert dtype in half_dtypes
+
+    b, lq, lk = q.size(0), q.size(1), k.size(1)
+    out_dtype = q.dtype
+    has_q_lens = q_lens is not None
+    has_k_lens = k_lens is not None
+
+    def half(x):
+        return x if x.dtype in half_dtypes else x.to(dtype)
+
+    q = half(q)
+    k = half(k)
+    v = half(v)
+    q = q.to(v.dtype)
+    k = k.to(v.dtype)
+
+    if q_lens is not None:
+        q_lens = torch.as_tensor(q_lens, dtype=torch.long, device=q.device)
+    else:
+        q_lens = torch.full((b,), lq, dtype=torch.long, device=q.device)
+    if k_lens is not None:
+        k_lens = torch.as_tensor(k_lens, dtype=torch.long, device=q.device)
+    else:
+        k_lens = torch.full((b,), lk, dtype=torch.long, device=q.device)
+
+    if q_scale is not None:
+        q = q * q_scale
+
+    q = q.transpose(1, 2).to(dtype)
+    k = k.transpose(1, 2).to(dtype)
+    v = v.transpose(1, 2).to(dtype)
+    if q.size(1) != k.size(1):
+        assert q.size(1) % k.size(1) == 0
+        repeat = q.size(1) // k.size(1)
+        k = k.repeat_interleave(repeat, dim=1)
+        v = v.repeat_interleave(repeat, dim=1)
+
+    kwargs = {}
+    if softmax_scale is not None:
+        kwargs['scale'] = softmax_scale
+
+    needs_window_mask = window_size != (-1, -1)
+    needs_causal_mask = causal
+    needs_length_loop = has_q_lens or has_k_lens
+    if not needs_window_mask and not needs_causal_mask and not needs_length_loop:
+        out = torch.nn.functional.scaled_dot_product_attention(
+            q,
+            k,
+            v,
+            attn_mask=None,
+            is_causal=False,
+            dropout_p=dropout_p,
+            **kwargs,
+        )
+    else:
+        out = torch.zeros(
+            (b, q.size(1), lq, v.size(-1)), dtype=v.dtype, device=v.device)
+        left, right = window_size
+        for i in range(b):
+            q_len_i = int(q_lens[i].item())
+            k_len_i = int(k_lens[i].item())
+            if q_len_i == 0 or k_len_i == 0:
+                continue
+
+            qi = q[i:i + 1, :, :q_len_i, :]
+            ki = k[i:i + 1, :, :k_len_i, :]
+            vi = v[i:i + 1, :, :k_len_i, :]
+
+            attn_mask = None
+            valid_rows = None
+            if needs_causal_mask or needs_window_mask:
+                q_idx = torch.arange(q_len_i, device=q.device).view(q_len_i, 1)
+                k_idx = torch.arange(k_len_i, device=q.device).view(1, k_len_i)
+                center = q_idx + k_len_i - q_len_i
+                attn_mask = torch.ones(
+                    (q_len_i, k_len_i), dtype=torch.bool, device=q.device)
+                if needs_causal_mask:
+                    attn_mask = attn_mask & (k_idx <= center)
+                if needs_window_mask:
+                    if left != -1:
+                        attn_mask = attn_mask & (k_idx >= center - left)
+                    if right != -1:
+                        attn_mask = attn_mask & (k_idx <= center + right)
+                valid_rows = attn_mask.any(dim=-1)
+
+            out_i = torch.nn.functional.scaled_dot_product_attention(
+                qi,
+                ki,
+                vi,
+                attn_mask=attn_mask,
+                is_causal=False,
+                dropout_p=dropout_p,
+                **kwargs,
+            )
+            if valid_rows is not None:
+                out_i = out_i.masked_fill(~valid_rows.view(1, 1, q_len_i, 1), 0)
+            out[i:i + 1, :, :q_len_i, :] = out_i
+
+    out = out.transpose(1, 2).contiguous()
+    return out.type(out_dtype)
+
+
 def flash_attention(
     q,
     k,
@@ -51,7 +167,24 @@ def flash_attention(
     """
     half_dtypes = (torch.float16, torch.bfloat16)
     assert dtype in half_dtypes
-    assert q.device.type == 'cuda' and q.size(-1) <= 256
+
+    if q.device.type != 'cuda' or not (FLASH_ATTN_2_AVAILABLE
+                                       or FLASH_ATTN_3_AVAILABLE):
+        return _sdpa_attention(
+            q=q,
+            k=k,
+            v=v,
+            q_lens=q_lens,
+            k_lens=k_lens,
+            dropout_p=dropout_p,
+            softmax_scale=softmax_scale,
+            q_scale=q_scale,
+            causal=causal,
+            window_size=window_size,
+            dtype=dtype,
+        )
+
+    assert q.size(-1) <= 256
 
     # params
     b, lq, lk, out_dtype = q.size(0), q.size(1), k.size(1), q.dtype
@@ -145,35 +278,18 @@ def attention(
     dtype=torch.bfloat16,
     fa_version=None,
 ):
-    if FLASH_ATTN_2_AVAILABLE or FLASH_ATTN_3_AVAILABLE:
-        return flash_attention(
-            q=q,
-            k=k,
-            v=v,
-            q_lens=q_lens,
-            k_lens=k_lens,
-            dropout_p=dropout_p,
-            softmax_scale=softmax_scale,
-            q_scale=q_scale,
-            causal=causal,
-            window_size=window_size,
-            deterministic=deterministic,
-            dtype=dtype,
-            version=fa_version,
-        )
-    else:
-        if q_lens is not None or k_lens is not None:
-            warnings.warn(
-                'Padding mask is disabled when using scaled_dot_product_attention. It can have a significant impact on performance.'
-            )
-        attn_mask = None
-
-        q = q.transpose(1, 2).to(dtype)
-        k = k.transpose(1, 2).to(dtype)
-        v = v.transpose(1, 2).to(dtype)
-
-        out = torch.nn.functional.scaled_dot_product_attention(
-            q, k, v, attn_mask=attn_mask, is_causal=causal, dropout_p=dropout_p)
-
-        out = out.transpose(1, 2).contiguous()
-        return out
+    return flash_attention(
+        q=q,
+        k=k,
+        v=v,
+        q_lens=q_lens,
+        k_lens=k_lens,
+        dropout_p=dropout_p,
+        softmax_scale=softmax_scale,
+        q_scale=q_scale,
+        causal=causal,
+        window_size=window_size,
+        deterministic=deterministic,
+        dtype=dtype,
+        version=fa_version,
+    )

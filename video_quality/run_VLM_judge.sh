@@ -20,7 +20,7 @@ DEFAULT_CONFIG="$ROOT_DIR/config/config.yaml"
 CONFIG_ARG=${CONFIG_PATH:-$DEFAULT_CONFIG}
 
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-export PATH="$ROOT_DIR/../.venv_worldarena_vlm/bin:$PATH"
+export PATH="$(dirname "$PYTHON_BIN"):$PATH"
 
 "$PYTHON_BIN" "$PY" \
   --model_name "$MODEL_NAME" \

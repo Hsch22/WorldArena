@@ -1,6 +1,5 @@
 # Copyright 2024-2025 The Alibaba Wan Team Authors. All rights reserved.
 import math
-import warnings
 import torch
 import torch.nn as nn
 from diffusers.configuration_utils import ConfigMixin, register_to_config
@@ -9,21 +8,10 @@ from torch.distributed.device_mesh import DeviceMesh
 from torch.distributed.fsdp import fully_shard
 from wan.modules.block_attention import BLHD_flex_with_mask
 from wan.modules.attention import flash_attention
-try:
-    from flash_attn.cute.interface import flash_attn_func
-    CUTE_FA = True
-except:
-    CUTE_FA = False
-    warnings.warn('using FA2')
-    from flash_attn.flash_attn_interface import flash_attn_func
 __all__ = ['WanModelCausal']
 
 def fa_switch(q, k, v):
-    if CUTE_FA:
-        o, lse = flash_attn_func(q, k, v)
-        return o
-    else:
-        return flash_attn_func(q, k, v)
+    return flash_attention(q, k, v)
 
 def ckpt_wrapper(module):
     def ckpt_forward(*inputs, **kwargs):

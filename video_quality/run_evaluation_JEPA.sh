@@ -15,7 +15,7 @@ source "$ROOT_DIR/../worldarena_runtime_env.sh"
 PYTHON_BIN="${WORLDARENA_JEPA_PY:?WORLDARENA_JEPA_PY is not set}"
 
 cd "$ROOT_DIR/JEDi"
-export PATH="$ROOT_DIR/../.venv_worldarena_jepa/bin:$PATH"
+export PATH="$(dirname "$PYTHON_BIN"):$PATH"
 
 "$PYTHON_BIN" batch.py \
 	--real_dir "$GT_VIDEO_DIR" \

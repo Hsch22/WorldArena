@@ -17,7 +17,7 @@ fi
 ROOT_DIR=$(cd -- "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$ROOT_DIR/worldarena_runtime_env.sh"
 PYTHON_BIN="${WORLDARENA_BASE_PY:?WORLDARENA_BASE_PY is not set}"
-export PATH="$ROOT_DIR/.venv_worldarena/bin:$PATH"
+export PATH="$(dirname "$PYTHON_BIN"):$PATH"
 
 # Parse metrics
 CLEAN_METRICS=$(echo "$RAW_METRICS" | tr ',' ' ' | tr '"' ' ')
@@ -58,4 +58,3 @@ fi
 
 
 echo ">>> ✅ All evaluations finished"
-
