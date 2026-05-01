@@ -1,7 +1,7 @@
 defaults:
   - datamodule: calvin
 
-root_data_dir: /share/project/husicheng/WorldArena/embodied_task/data/calvin/task_ABC_D
+root_data_dir: /datapool/husicheng/WorldArena/embodied_task/data/calvin/task_ABC_D
 lang_folder: lang_clip_resnet50
 clip_lang_model_name: ViT-B/32
 
@@ -36,8 +36,8 @@ model:
   
   # 
   video_model: 'vpp_vidar'
-  base_model_folder: /share/project/husicheng/WorldArena/embodied_task/models/Wan2.2-TI2V-5B # ckpt_dir
-  custom_dit_path: /share/project/husicheng/WorldArena/embodied_task/models/wan_video/wan_video.pt #pt_dir
+  base_model_folder: /datapool/husicheng/WorldArena/embodied_task/models/Wan2.2-TI2V-5B # ckpt_dir
+  custom_dit_path: /datapool/husicheng/WorldArena/embodied_task/models/wan_video/wan_video.pt #pt_dir
   use_clip: False
   
   _recursive_: false
@@ -62,8 +62,8 @@ model:
   Former_dim_head: 64
   Former_num_time_embeds: 12 # Former_num_time_embeds 
   num_latents: 228 # 
-  pretrained_model_path: /share/project/husicheng/WorldArena/embodied_task/models/Wan2.2-TI2V-5B
-  text_encoder_path: /share/project/husicheng/WorldArena/embodied_task/models/clip-vit-base-patch32
+  pretrained_model_path: /datapool/husicheng/WorldArena/embodied_task/models/Wan2.2-TI2V-5B
+  text_encoder_path: /datapool/husicheng/WorldArena/embodied_task/models/clip-vit-base-patch32
   use_position_encoding: False # # should be same with finetune settings
   use_Former: 3d
   timestep: 20

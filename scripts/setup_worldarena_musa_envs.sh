@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT="${WORLDARENA_ROOT:-/home/mccuseradmin/husicheng/WorldArena}"
-ENV_ROOT="${WORLDARENA_ENV_ROOT:-/home/mccuseradmin/env/worldarena}"
-MUSA_BASE="${WORLDARENA_MUSA_BASE:-/home/mccuseradmin/env/memcam-musa}"
+ROOT="${WORLDARENA_ROOT:-/datapool/husicheng/WorldArena}"
+ENV_ROOT="${WORLDARENA_ENV_ROOT:-/datapool/env/worldarena}"
+MUSA_BASE="${WORLDARENA_MUSA_BASE:-/datapool/env/memcam-musa}"
 PYTHON_BIN="${WORLDARENA_PYTHON_BIN:-python3.10}"
 MIRROR="${PIP_MIRROR:-https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple}"
 PROXY_ENV="${PROXY_ENV:-/home/mccuseradmin/.config/mihomo/proxy-env.sh}"
@@ -25,6 +25,7 @@ source_musa_runtime() {
   export MTHREADS_VISIBLE_DEVICES="${MTHREADS_VISIBLE_DEVICES:-all}"
   export MUSA_VISIBLE_DEVICES="${MUSA_VISIBLE_DEVICES:-0,1,2,3,4,5,6,7}"
   export PYTORCH_MUSA_ALLOC_CONF="${PYTORCH_MUSA_ALLOC_CONF:-expandable_segments:True}"
+  export TORCH_USE_MUSA_DOUBLE_CAST="${TORCH_USE_MUSA_DOUBLE_CAST:-1}"
   export WORLDARENA_ENABLE_MUSA_CUDA_ALIAS="${WORLDARENA_ENABLE_MUSA_CUDA_ALIAS:-1}"
   export DS_ACCELERATOR="${DS_ACCELERATOR:-musa}"
 }
@@ -206,6 +207,7 @@ export LD_LIBRARY_PATH="${MUSA_BASE}/lib/mkl:${MUSA_BASE}/lib/musa:/usr/mpi/gcc/
 export MTHREADS_VISIBLE_DEVICES="\${MTHREADS_VISIBLE_DEVICES:-all}"
 export MUSA_VISIBLE_DEVICES="\${MUSA_VISIBLE_DEVICES:-0,1,2,3,4,5,6,7}"
 export PYTORCH_MUSA_ALLOC_CONF="\${PYTORCH_MUSA_ALLOC_CONF:-expandable_segments:True}"
+export TORCH_USE_MUSA_DOUBLE_CAST="\${TORCH_USE_MUSA_DOUBLE_CAST:-1}"
 export WORLDARENA_ENABLE_MUSA_CUDA_ALIAS="\${WORLDARENA_ENABLE_MUSA_CUDA_ALIAS:-1}"
 export DS_ACCELERATOR="\${DS_ACCELERATOR:-musa}"
 EOF

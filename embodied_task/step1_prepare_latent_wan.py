@@ -13,7 +13,7 @@ from PIL import Image
 from torchvision.transforms import v2
 from wan.configs import MAX_AREA_CONFIGS
 
-ROOT = "/share/project/husicheng/WorldArena/embodied_task/data/robotwin2.0_clean50_firstinstr_40"
+ROOT = "/datapool/husicheng/WorldArena/embodied_task/data/robotwin2.0_clean50_firstinstr_40"
 
 class TextVideoDataset(torch.utils.data.Dataset):
     def __init__(

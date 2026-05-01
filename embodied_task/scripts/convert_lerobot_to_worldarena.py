@@ -169,7 +169,7 @@ def parse_args():
     )
     parser.add_argument(
         "--output_root",
-        default="/share/project/husicheng/WorldArena/embodied_task/data/robotwin2_lerobot_worldarena",
+        default="/datapool/husicheng/WorldArena/embodied_task/data/robotwin2_lerobot_worldarena",
     )
     parser.add_argument("--tasks", nargs="+", default=["adjust_bottle"])
     parser.add_argument("--metadata_name", default="robotwin_metadata.json")

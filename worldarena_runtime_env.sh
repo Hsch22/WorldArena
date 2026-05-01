@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-export WORLDARENA_ROOT="${WORLDARENA_ROOT:-/home/mccuseradmin/husicheng/WorldArena}"
-export WORLDARENA_ENV_ROOT="${WORLDARENA_ENV_ROOT:-/home/mccuseradmin/env/worldarena}"
-export WORLDARENA_MUSA_BASE="${WORLDARENA_MUSA_BASE:-/home/mccuseradmin/env/memcam-musa}"
+export WORLDARENA_ROOT="${WORLDARENA_ROOT:-/datapool/husicheng/WorldArena}"
+export WORLDARENA_ENV_ROOT="${WORLDARENA_ENV_ROOT:-/datapool/env/worldarena}"
+export WORLDARENA_MUSA_BASE="${WORLDARENA_MUSA_BASE:-/datapool/env/memcam-musa}"
 
 export WORLDARENA_CACHE_DIR="${WORLDARENA_CACHE_DIR:-${WORLDARENA_ROOT}/models}"
 export CACHE_DIR="${CACHE_DIR:-${WORLDARENA_CACHE_DIR}}"
@@ -15,6 +15,7 @@ export LD_LIBRARY_PATH="${WORLDARENA_MUSA_BASE}/lib/mkl:${WORLDARENA_MUSA_BASE}/
 export MTHREADS_VISIBLE_DEVICES="${MTHREADS_VISIBLE_DEVICES:-all}"
 export MUSA_VISIBLE_DEVICES="${MUSA_VISIBLE_DEVICES:-0,1,2,3,4,5,6,7}"
 export PYTORCH_MUSA_ALLOC_CONF="${PYTORCH_MUSA_ALLOC_CONF:-expandable_segments:True}"
+export TORCH_USE_MUSA_DOUBLE_CAST="${TORCH_USE_MUSA_DOUBLE_CAST:-1}"
 export WORLDARENA_ENABLE_MUSA_CUDA_ALIAS="${WORLDARENA_ENABLE_MUSA_CUDA_ALIAS:-1}"
 export DS_ACCELERATOR="${DS_ACCELERATOR:-musa}"
 
