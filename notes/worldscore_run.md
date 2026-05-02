@@ -4,23 +4,23 @@
 
 当前说明对应本仓库，而不是旧的独立 `/share/project/husicheng/WorldScore` 项目。
 
-- 项目目录：`/share/project/husicheng/WorldArena`
-- 运行环境入口：`/share/project/husicheng/WorldArena/worldarena_runtime_env.sh`
-- Base 环境：`/share/project/husicheng/WorldArena/.venv_worldarena`
-- VLM 环境：`/share/project/husicheng/WorldArena/.venv_worldarena_vlm`
-- JEPA 环境：`/share/project/husicheng/WorldArena/.venv_worldarena_jepa`
-- Embodied 环境：`/share/project/husicheng/WorldArena/.venv_worldarena_embodied`
-- CUDA：`/usr/local/cuda`
-- 完整 `WorldArena_WorldScore` 数据集已下载并解压完成。
+- 项目目录：`/datapool/husicheng/WorldArena`
+- 运行环境入口：`/datapool/husicheng/WorldArena/worldarena_runtime_env.sh`
+- Base 环境：`/datapool/env/worldarena/.venv_worldarena`
+- VLM 环境：`/datapool/env/worldarena/.venv_worldarena_vlm`
+- JEPA 环境：`/datapool/env/worldarena/.venv_worldarena_jepa`
+- Embodied 环境：`/datapool/env/worldarena/.venv_worldarena_embodied`
+- MUSA：`/usr/local/musa`
+- 当前代码和模型已迁到 `/datapool`；本机当前缺少 `embodied_task/data/WorldArena_WorldScore/extracted` 数据目录，补齐后再运行 WorldArena 新任务推理。
 
 已存在的解压完成标记：
 
 ```text
-/share/project/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/.dataset.tar.gz.complete
-/share/project/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/.test_dataset.tar.gz.complete
-/share/project/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/.val_dataset.tar.gz.complete
-/share/project/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/.track2_data_engine_test.tar.gz.complete
-/share/project/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/.track2_data_engine_validation.tar.gz.complete
+/datapool/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/.dataset.tar.gz.complete
+/datapool/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/.test_dataset.tar.gz.complete
+/datapool/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/.val_dataset.tar.gz.complete
+/datapool/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/.track2_data_engine_test.tar.gz.complete
+/datapool/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/.track2_data_engine_validation.tar.gz.complete
 ```
 
 当前本地数据规模核对：
@@ -36,19 +36,19 @@ track2_data_engine_test: 250 hdf5
 先加载统一运行环境：
 
 ```bash
-cd /share/project/husicheng/WorldArena
+cd /datapool/husicheng/WorldArena
 source worldarena_runtime_env.sh
 ```
 
 关键路径：
 
 ```text
-WORLDARENA_DATA_ROOT=/share/project/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted
-WORLDARENA_DATA_SNAPSHOT=/share/project/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/modelscope_snapshot
-WORLDARENA_TRACK2_TEST_DATA=/share/project/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/track2_data_engine_test
-WORLDARENA_TRACK2_VALIDATION_DATA=/share/project/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/track2_data_engine_validation
-WORLDARENA_MODELS=/share/project/husicheng/WorldArena/models
-WORLDARENA_EMBODIED_MODELS=/share/project/husicheng/WorldArena/embodied_task/models
+WORLDARENA_DATA_ROOT=/datapool/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted
+WORLDARENA_DATA_SNAPSHOT=/datapool/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/modelscope_snapshot
+WORLDARENA_TRACK2_TEST_DATA=/datapool/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/track2_data_engine_test
+WORLDARENA_TRACK2_VALIDATION_DATA=/datapool/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore/extracted/track2_data_engine_validation
+WORLDARENA_MODELS=/datapool/husicheng/WorldArena/models
+WORLDARENA_EMBODIED_MODELS=/datapool/husicheng/WorldArena/embodied_task/models
 ```
 
 ## 数据位置
@@ -56,7 +56,7 @@ WORLDARENA_EMBODIED_MODELS=/share/project/husicheng/WorldArena/embodied_task/mod
 完整数据集在：
 
 ```text
-/share/project/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore
+/datapool/husicheng/WorldArena/embodied_task/data/WorldArena_WorldScore
 ```
 
 原始压缩包快照：
@@ -123,35 +123,35 @@ fixed_scene_task/
 标准指标：
 
 ```bash
-cd /share/project/husicheng/WorldArena/video_quality
+cd /datapool/husicheng/WorldArena/video_quality
 bash run_evaluation.sh <MODEL_NAME> <GEN_VIDEO_DIR> <SUMMARY_JSON> "image_quality,photometric_smoothness,motion_smoothness,subject_consistency,semantic_alignment,depth_accuracy"
 ```
 
 Action following：
 
 ```bash
-cd /share/project/husicheng/WorldArena/video_quality
+cd /datapool/husicheng/WorldArena/video_quality
 bash run_action_following.sh <MODEL_NAME> <GEN_VIDEO_DIR> <SUMMARY_JSON>
 ```
 
 VLM judge：
 
 ```bash
-cd /share/project/husicheng/WorldArena/video_quality
+cd /datapool/husicheng/WorldArena/video_quality
 bash run_VLM_judge.sh <MODEL_NAME> <GEN_VIDEO_DIR> <SUMMARY_JSON>
 ```
 
 JEPA/JEDi 相似度。当前脚本需要同时传生成视频目录和 GT 视频目录：
 
 ```bash
-cd /share/project/husicheng/WorldArena/video_quality
+cd /datapool/husicheng/WorldArena/video_quality
 bash run_evaluation_JEPA.sh <GEN_VIDEO_DIR> <GT_VIDEO_DIR>
 ```
 
 聚合结果：
 
 ```bash
-cd /share/project/husicheng/WorldArena/video_quality
+cd /datapool/husicheng/WorldArena/video_quality
 ../.venv_worldarena/bin/python csv_results/aggregate_results.py \
   --model_name <MODEL_NAME> \
   --base_dir . \
@@ -187,7 +187,7 @@ embodied_task/models/wan_click_bell/wan_click_bell.pt
 Track2 validation/test 输入数据路径：
 
 ```bash
-source /share/project/husicheng/WorldArena/worldarena_runtime_env.sh
+source /datapool/husicheng/WorldArena/worldarena_runtime_env.sh
 echo "$WORLDARENA_TRACK2_VALIDATION_DATA"
 echo "$WORLDARENA_TRACK2_TEST_DATA"
 ```
@@ -199,7 +199,7 @@ echo "$WORLDARENA_TRACK2_TEST_DATA"
 当前完整数据集已下载，正常复跑不需要重新下载。只有在清理数据或换机器后才需要重新执行下载脚本：
 
 ```bash
-cd /share/project/husicheng/WorldArena
+cd /datapool/husicheng/WorldArena
 bash logs/dataset_download/download_worldarena_needed_modelscope.sh
 ```
 
