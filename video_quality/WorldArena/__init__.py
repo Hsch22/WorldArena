@@ -26,7 +26,6 @@ from .imaging_quality import compute_imaging_quality
 from .subject_consistency import compute_subject_consistency
 from .flow_score import compute_flow_score
 from .flow_aepe_metrics import compute_photometric_smoothness
-from .motion_smoothness_metrics import compute_motion_smoothness
 
 import re
 from collections import defaultdict
@@ -390,6 +389,8 @@ class WorldArenaBenchmark(object):
                     )
 
                 elif dimension == 'motion_smoothness':
+                    from .motion_smoothness_metrics import compute_motion_smoothness
+
                     submodules_list = submodules_dict[dimension]
                     results = compute_motion_smoothness(
                         cur_full_info_path, submodules_list, **kwargs
@@ -417,7 +418,6 @@ class WorldArenaBenchmark(object):
 
             with open(json_path, "r") as f:
                 results_dict = json.load(f)
-
 
 
 
